@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clínica Popular Saúde+ | Simulador de Sistema de Recepção</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #ccfbf1;
+      --primary-lighter: #f0fdfa;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-title h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title span {
+      font-size: 0.78rem;
+      opacity: 0.88;
+      display: block;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sim-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sim-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      position: sticky;
+      top: 68px;
+      z-index: 30;
+    }
+
+    .nav-tabs {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 14px 18px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+      background: var(--primary-lighter);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-count {
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1280px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Training tip banner */
+    .tip-banner {
+      background: var(--accent-soft);
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
+    .tip-banner strong {
+      font-weight: 700;
+    }
+
+    /* Grid layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .grid-crm {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid-2, .grid-crm {
+        grid-template-columns: 1fr;
+      }
+      .nav-wrap {
+        top: 0;
+        position: relative;
+      }
+      .topbar {
+        position: relative;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-header p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    label .req {
+      color: #dc2626;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .field-row-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Patient quick info strip */
+    .patient-preview {
+      background: var(--primary-lighter);
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      color: #134e4a;
+      display: none;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .patient-preview.show {
+      display: flex;
+    }
+
+    /* Time slots */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .slots-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .slot-btn {
+      padding: 8px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-lighter);
+    }
+
+    .slot-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .slot-btn:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    /* Price summary box */
+    .price-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .price-box .price-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .price-box .price-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: #0369a1;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-bg);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.79rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-success {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .badge-info {
+      background: var(--accent-soft);
+      color: #0369a1;
+    }
+
+    .badge-teal {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Appointment List */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .appt-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    .appt-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .appt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .appt-patient {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .appt-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-bottom: 10px;
+    }
+
+    .appt-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Toolbar / Search */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .toolbar input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .toolbar select {
+      width: auto;
+      min-width: 170px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: #f8fafc;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    /* Stats Strip */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+    }
+
+    .receipt-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      padding: 16px;
+      font-size: 0.88rem;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      gap: 12px;
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+    }
+
+    .receipt-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .receipt-row span:last-child {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .success-banner {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Exam report preview */
+    .laudo-sheet {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      background: #fff;
+      font-size: 0.86rem;
+    }
+
+    .laudo-head {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .laudo-table {
+      width: 100%;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+    }
+
+    .laudo-table th, .laudo-table td {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 200;
+      max-width: 380px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      font-size: 0.86rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 4px solid #2dd4bf;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast.success { border-left-color: #22c55e; }
+    .toast.warning { border-left-color: #f59e0b; }
+    .toast.error { border-left-color: #ef4444; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">+</div>
+      <div class="brand-title">
+        <h1>Clínica Popular Saúde+</h1>
+        <span>Sistema de Gestão de Recepção • Ambiente de Treinamento</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="sim-badge">
+        <span class="sim-dot"></span>
+        Simulador Ativo (Dados Fictícios)
+      </div>
+      <button class="btn-ghost-light" id="btnResetDemo" title="Restaurar dados iniciais de treinamento">
+        ↻ Resetar Dados
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-wrap" aria-label="Módulos do sistema">
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="agendamento">
+        📅 Agendamento de Consulta
+        <span class="tab-count" id="countAgendamentos">0</span>
+      </button>
+      <button class="tab-btn" data-tab="exames">
+        🧪 Resultado de Exames
+        <span class="tab-count" id="countExames">0</span>
+      </button>
+      <button class="tab-btn" data-tab="crm">
+        👥 Cadastro de Clientes (CRM)
+        <span class="tab-count" id="countClientes">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- =========================================================
+         ABA 1: AGENDAMENTO DE CONSULTA
+    ========================================================== -->
+    <section class="tab-panel active" id="tab-agendamento">
+      <div class="tip-banner">
+        <div>
+          <strong>Rotina de Treinamento — Agendamento:</strong> Selecione um paciente cadastrado (ou cadastre um novo no CRM), escolha a especialidade, o médico, a data, um horário livre e clique em <em>Confirmar Agendamento</em> para emitir e baixar o comprovante em PDF.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Formulário de Agendamento -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Novo Agendamento de Consulta</h2>
+              <p>Preencha os dados informados pelo paciente no balcão ou WhatsApp</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="formAgendamento" novalidate>
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label for="agdPaciente">Paciente <span class="req">*</span></label>
+                  <div class="field-row-inline">
+                    <select id="agdPaciente" required></select>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnIrNovoPaciente" title="Cadastrar novo paciente no CRM">
+                      + Novo
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-group full">
+                  <div class="patient-preview" id="agdPacientePreview"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="agdEspecialidade">Especialidade <span class="req">*</span></label>
+                  <select id="agdEspecialidade" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="agdMedico">Profissional / Médico(a) <span class="req">*</span></label>
+                  <select id="agdMedico" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="agdTipo">Tipo de Atendimento <span class="req">*</span></label>
+                  <select id="agdTipo" required>
+                    <option value="Primeira Consulta">Primeira Consulta</option>
+                    <option value="Retorno (30 dias)">Retorno (até 30 dias — isento)</option>
+                    <option value="Encaixe / Prioridade">Encaixe / Prioridade</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="agdConvenio">Modalidade / Plano <span class="req">*</span></label>
+                  <select id="agdConvenio" required>
+                    <option value="Particular Popular">Particular Popular</option>
+                    <option value="Cartão Saúde+">Cartão Saúde+ (15% desc.)</option>
+                    <option value="Convênio Parceiro">Convênio Parceiro (20% desc.)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="agdData">Data da Consulta <span class="req">*</span></label>
+                  <input type="date" id="agdData" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="agdPagamento">Forma de Pagamento <span class="req">*</span></label>
+                  <select id="agdPagamento" required>
+                    <option value="PIX">PIX</option>
+                    <option value="Cartão de Crédito">Cartão de Crédito</option>
+                    <option value="Cartão de Débito">Cartão de Débito</option>
+                    <option value="Dinheiro (na recepção)">Dinheiro (na recepção)</option>
+                  </select>
+                </div>
+
+                <div class="form-group full">
+                  <label>Horário Disponível <span class="req">*</span></label>
+                  <div class="slots-grid" id="slotsGrid"></div>
+                  <input type="hidden" id="agdHorario" required />
+                </div>
+
+                <div class="form-group full">
+                  <label for="agdObs">Observações / Queixa Principal</label>
+                  <textarea id="agdObs" placeholder="Ex.: Paciente relata dor lombar há 3 dias; prefere confirmação via WhatsApp..."></textarea>
+                </div>
+
+                <div class="form-group full">
+                  <div class="price-box">
+                    <div>
+                      <div class="price-label">Valor estimado da consulta</div>
+                      <small id="priceDetail" style="color: var(--text-muted); font-size: 0.78rem;"></small>
+                    </div>
+                    <div class="price-value" id="priceValue">R$ 90,00</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">✓ Confirmar Agendamento</button>
+                <button type="button" class="btn btn-secondary" id="btnLimparAgd">Limpar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Lista de Agendamentos -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Agenda de Consultas</h2>
+              <p>Consultas marcadas no sistema</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="toolbar">
+              <input type="text" id="buscaAgendamento" placeholder="Buscar por paciente, protocolo ou médico..." />
+              <select id="filtroStatusAgd">
+                <option value="todos">Todos os status</option>
+                <option value="Confirmado">Confirmados</option>
+                <option value="Cancelado">Cancelados</option>
+              </select>
+            </div>
+            <div class="list-stack" id="listaAgendamentos"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 2: RESULTADO DE EXAMES
+    ========================================================== -->
+    <section class="tab-panel" id="tab-exames">
+      <div class="tip-banner">
+        <div>
+          <strong>Rotina de Treinamento — Entrega de Exames:</strong> Localize o exame pelo nome do paciente, CPF ou número de protocolo. Você pode <em>Visualizar o Laudo</em> na tela ou <em>Baixar Resultado (PDF)</em> para entregar impresso ou enviar ao paciente.
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total de Exames no Sistema</div>
+          <div class="stat-num" id="statExamesTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Liberados para Download</div>
+          <div class="stat-num" style="color: var(--success);" id="statExamesLiberados">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Em Análise Laboratorial</div>
+          <div class="stat-num" style="color: var(--warning);" id="statExamesPendentes">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Central de Resultados de Exames</h2>
+            <p>Consulte, visualize e baixe os laudos laboratoriais e de imagem</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btnNovoExameModal">+ Lançar Exame Simulado</button>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <input type="text" id="buscaExame" placeholder="Buscar por paciente, CPF, protocolo (ex: EXM-2026-101) ou tipo de exame..." />
+            <select id="filtroStatusExame">
+              <option value="todos">Todos os status</option>
+              <option value="Liberado">Liberado</option>
+              <option value="Em Análise">Em Análise</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Protocolo</th>
+                  <th>Paciente / CPF</th>
+                  <th>Exame</th>
+                  <th>Data Coleta</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaExames"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 3: CADASTRO DE CLIENTES (MINI CRM)
+    ========================================================== -->
+    <section class="tab-panel" id="tab-crm">
+      <div class="tip-banner">
+        <div>
+          <strong>Rotina de Treinamento — Mini CRM:</strong> Cadastre novos pacientes com CPF, telefone e plano. Todo paciente cadastrado aqui fica imediatamente disponível na aba de <em>Agendamento de Consulta</em>.
+        </div>
+      </div>
+
+      <div class="grid-crm">
+        <!-- Formulário CRM -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="crmFormTitle">Novo Cadastro de Paciente</h2>
+              <p>Preencha a ficha cadastral completa</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="formCliente" novalidate>
+              <input type="hidden" id="cliId" />
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label for="cliNome">Nome Completo <span class="req">*</span></label>
+                  <input type="text" id="cliNome" placeholder="Ex.: Maria Aparecida dos Santos" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="cliCpf">CPF <span class="req">*</span></label>
+                  <input type="text" id="cliCpf" placeholder="000.000.000-00" maxlength="14" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="cliNascimento">Data de Nascimento <span class="req">*</span></label>
+                  <input type="date" id="cliNascimento" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="cliTelefone">Telefone / WhatsApp <span class="req">*</span></label>
+                  <input type="text" id="cliTelefone" placeholder="(11) 99999-9999" maxlength="15" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="cliSexo">Sexo</label>
+                  <select id="cliSexo">
+                    <option value="Feminino">Feminino</option>
+                    <option value="Masculino">Masculino</option>
+                    <option value="Outro / Não informar">Outro / Não informar</option>
+                  </select>
+                </div>
+
+                <div class="form-group full">
+                  <label for="cliEmail">E-mail</label>
+                  <input type="email" id="cliEmail" placeholder="paciente@email.com" />
+                </div>
+
+                <div class="form-group full">
+                  <label for="cliPlano">Plano / Categoria <span class="req">*</span></label>
+                  <select id="cliPlano" required>
+                    <option value="Particular Popular">Particular Popular</option>
+                    <option value="Cartão Saúde+">Cartão Saúde+ (Clube de Descontos)</option>
+                    <option value="Convênio Parceiro">Convênio Parceiro</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="cliCep">CEP</label>
+                  <input type="text" id="cliCep" placeholder="00000-000" maxlength="9" />
+                </div>
+
+                <div class="form-group">
+                  <label for="cliBairro">Bairro / Cidade</label>
+                  <input type="text" id="cliBairro" placeholder="Centro — São Paulo/SP" />
+                </div>
+
+                <div class="form-group full">
+                  <label for="cliEndereco">Endereço</label>
+                  <input type="text" id="cliEndereco" placeholder="Rua, número e complemento" />
+                </div>
+
+                <div class="form-group full">
+                  <label for="cliObs">Observações / Alergias / Histórico</label>
+                  <textarea id="cliObs" placeholder="Ex.: Hipertenso, alérgico a dipirona, prefere atendimento pela manhã..."></textarea>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btnSalvarCliente">💾 Salvar Cadastro</button>
+                <button type="button" class="btn btn-secondary" id="btnCancelarEdicao">Limpar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Lista CRM -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Base de Pacientes Cadastrados</h2>
+              <p>Clique em um paciente para ver histórico, editar ou agendar</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="toolbar">
+              <input type="text" id="buscaCliente" placeholder="Buscar por nome, CPF ou telefone..." />
+              <select id="filtroPlanoCliente">
+                <option value="todos">Todos os planos</option>
+                <option value="Particular Popular">Particular Popular</option>
+                <option value="Cartão Saúde+">Cartão Saúde+</option>
+                <option value="Convênio Parceiro">Convênio Parceiro</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Paciente</th>
+                    <th>CPF / Telefone</th>
+                    <th>Plano</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaClientes"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       MODAIS
+  ========================================================== -->
+
+  <!-- Modal Confirmação de Agendamento -->
+  <div class="modal-backdrop" id="modalConfirmacaoAgd">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Comprovante de Agendamento</h3>
+        <button class="modal-close" data-close-modal="modalConfirmacaoAgd">&times;</button>
+      </div>
+      <div class="modal-body" id="modalConfirmacaoBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnCopiarWhatsapp">📋 Copiar p/ WhatsApp</button>
+        <button class="btn btn-primary" id="btnBaixarComprovantePdf">⬇ Baixar Comprovante (PDF)</button>
+        <button class="btn btn-secondary" data-close-modal="modalConfirmacaoAgd">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Visualizar Laudo de Exame -->
+  <div class="modal-backdrop" id="modalLaudo">
+    <div class="modal" style="max-width: 640px;">
+      <div class="modal-header">
+        <h3>Visualização de Laudo de Exame</h3>
+        <button class="modal-close" data-close-modal="modalLaudo">&times;</button>
+      </div>
+      <div class="modal-body" id="modalLaudoBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btnBaixarLaudoModal">⬇ Baixar Resultado (PDF)</button>
+        <button class="btn btn-secondary" data-close-modal="modalLaudo">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Lançar Novo Exame Simulado -->
+  <div class="modal-backdrop" id="modalNovoExame">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Lançar Exame Simulado</h3>
+        <button class="modal-close" data-close-modal="modalNovoExame">&times;</button>
+      </div>
+      <form id="formNovoExame">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="exmPaciente">Paciente <span class="req">*</span></label>
+              <select id="exmPaciente" required></select>
+            </div>
+            <div class="form-group full">
+              <label for="exmTipo">Tipo de Exame <span class="req">*</span></label>
+              <select id="exmTipo" required>
+                <option value="Hemograma Completo">Hemograma Completo</option>
+                <option value="Glicemia em Jejum e HbA1c">Glicemia em Jejum e HbA1c</option>
+                <option value="Perfil Lipídico Completo">Perfil Lipídico Completo</option>
+                <option value="TSH e T4 Livre">TSH e T4 Livre</option>
+                <option value="Eletrocardiograma (ECG)">Eletrocardiograma (ECG)</option>
+                <option value="Ultrassonografia Abdominal Total">Ultrassonografia Abdominal Total</option>
+                <option value="Raio-X de Tórax PA e Perfil">Raio-X de Tórax PA e Perfil</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="exmData">Data da Coleta <span class="req">*</span></label>
+              <input type="date" id="exmData" required />
+            </div>
+            <div class="form-group">
+              <label for="exmStatus">Status Inicial <span class="req">*</span></label>
+              <select id="exmStatus" required>
+                <option value="Liberado">Liberado</option>
+                <option value="Em Análise">Em Análise</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modalNovoExame">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Adicionar Exame</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Ficha do Paciente -->
+  <div class="modal-backdrop" id="modalFichaPaciente">
+    <div class="modal" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3>Ficha Completa do Paciente</h3>
+        <button class="modal-close" data-close-modal="modalFichaPaciente">&times;</button>
+      </div>
+      <div class="modal-body" id="modalFichaBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btnAgendarDaFicha">📅 Agendar Consulta</button>
+        <button class="btn btn-secondary" data-close-modal="modalFichaPaciente">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // =========================================================================
+    // DADOS DE CONFIGURAÇÃO DA CLÍNICA POPULAR
+    // =========================================================================
+    const STORAGE_KEY = "clinica_popular_saude_plus_v1";
+
+    const ESPECIALIDADES = [
+      {
+        nome: "Clínico Geral",
+        preco: 90,
+        medicos: [
+          { nome: "Dr. Carlos Eduardo Mendes", crm: "CRM-SP 142.819", sala: "Consultório 01" },
+          { nome: "Dra. Juliana Ferreira Lima", crm: "CRM-SP 168.402", sala: "Consultório 02" }
+        ]
+      },
+      {
+        nome: "Cardiologia",
+        preco: 130,
+        medicos: [
+          { nome: "Dr. Roberto Almeida Souza", crm: "CRM-SP 119.350", sala: "Consultório 04" }
+        ]
+      },
+      {
+        nome: "Ginecologia",
+        preco: 120,
+        medicos: [
+          { nome: "Dra. Patrícia Nogueira Costa", crm: "CRM-SP 154.210", sala: "Consultório 03" }
+        ]
+      },
+      {
+        nome: "Pediatria",
+        preco: 110,
+        medicos: [
+          { nome: "Dra. Camila Ribeiro Dias", crm: "CRM-SP 173.905", sala: "Consultório 05" }
+        ]
+      },
+      {
+        nome: "Ortopedia",
+        preco: 125,
+        medicos: [
+          { nome: "Dr. Marcelo Augusto Tavares", crm: "CRM-SP 131.664", sala: "Consultório 06" }
+        ]
+      },
+      {
+        nome: "Dermatologia",
+        preco: 130,
+        medicos: [
+          { nome: "Dra. Larissa Monteiro", crm: "CRM-SP 182.119", sala: "Consultório 07" }
+        ]
+      },
+      {
+        nome: "Oftalmologia",
+        preco: 115,
+        medicos: [
+          { nome: "Dr. Fernando Henrique Rocha", crm: "CRM-SP 149.772", sala: "Consultório 08" }
+        ]
+      }
+    ];
+
+    const HORARIOS_BASE = [
+      "08:00", "08:30", "09:00", "09:30",
+      "10:00", "10:30", "11:00", "11:30",
+      "14:00", "14:30", "15:00", "15:30",
+      "16:00", "16:30", "17:00", "17:30"
+    ];
+
+    function getHojeISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split("T")[0];
+    }
+
+    function getInitialState() {
+      const hoje = getHojeISO(0);
+      const ontem = getHojeISO(-1);
+      const doisDiasAtras = getHojeISO(-2);
+      const amanha = getHojeISO(1);
+
+      return {
+        pacientes: [
+          {
+            id: "PAC-101",
+            nome: "Maria Aparecida da Silva",
+            cpf: "348.912.450-11",
+            nascimento: "1978-05-14",
+            sexo: "Feminino",
+            telefone: "(11) 98452-3310",
+            email: "maria.silva@exemplo.com.br",
+            plano: "Cartão Saúde+",
+            cep: "01310-100",
+            endereco: "Rua Bela Cintra, 420",
+            bairro: "Consolação — São Paulo/SP",
+            obs: "Hipertensa controlada. Prefere consultas no período da manhã."
+          },
+          {
+            id: "PAC-102",
+            nome: "José Carlos Oliveira",
+            cpf: "215.604.889-04",
+            nascimento: "1965-11-22",
+            sexo: "Masculino",
+            telefone: "(11) 97120-8841",
+            email: "jose.oliveira@exemplo.com.br",
+            plano: "Particular Popular",
+            cep: "04101-200",
+            endereco: "Av. Vergueiro, 1850, Ap 32",
+            bairro: "Vila Mariana — São Paulo/SP",
+            obs: "Acompanhamento cardiológico semestral."
+          },
+          {
+            id: "PAC-103",
+            nome: "Ana Beatriz Ferreira",
+            cpf: "412.780.123-77",
+            nascimento: "1994-03-08",
+            sexo: "Feminino",
+            telefone: "(11) 99311-5409",
+            email: "ana.beatriz@exemplo.com.br",
+            plano: "Convênio Parceiro",
+            cep: "03012-000",
+            endereco: "Rua da Mooca, 915",
+            bairro: "Mooca — São Paulo/SP",
+            obs: "Alérgica a dipirona."
+          },
+          {
+            id: "PAC-104",
+            nome: "Lucas Gabriel Pereira",
+            cpf: "489.331.209-52",
+            nascimento: "2018-09-19",
+            sexo: "Masculino",
+            telefone: "(11) 96540-2190",
+            email: "responsavel.lucas@exemplo.com.br",
+            plano: "Cartão Saúde+",
+            cep: "02011-000",
+            endereco: "Rua Voluntários da Pátria, 1120",
+            bairro: "Santana — São Paulo/SP",
+            obs: "Responsável: Fernanda Pereira (mãe)."
+          }
+        ],
+        agendamentos: [
+          {
+            id: "AGD-2026-1001",
+            pacienteId: "PAC-101",
+            pacienteNome: "Maria Aparecida da Silva",
+            pacienteCpf: "348.912.450-11",
+            especialidade: "Clínico Geral",
+            medico: "Dr. Carlos Eduardo Mendes",
+            crm: "CRM-SP 142.819",
+            sala: "Consultório 01",
+            tipo: "Primeira Consulta",
+            convenio: "Cartão Saúde+",
+            pagamento: "PIX",
+            data: hoje,
+            horario: "09:00",
+            valor: 76.50,
+            obs: "Check-up de rotina e renovação de receita.",
+            status: "Confirmado",
+            criadoEm: new Date().toLocaleString("pt-BR")
+          },
+          {
+            id: "AGD-2026-1002",
+            pacienteId: "PAC-102",
+            pacienteNome: "José Carlos Oliveira",
+            pacienteCpf: "215.604.889-04",
+            especialidade: "Cardiologia",
+            medico: "Dr. Roberto Almeida Souza",
+            crm: "CRM-SP 119.350",
+            sala: "Consultório 04",
+            tipo: "Retorno (30 dias)",
+            convenio: "Particular Popular",
+            pagamento: "Cartão de Débito",
+            data: amanha,
+            horario: "14:30",
+            valor: 0,
+            obs: "Trazer resultado do eletrocardiograma.",
+            status: "Confirmado",
+            criadoEm: new Date().toLocaleString("pt-BR")
+          }
+        ],
+        exames: [
+          {
+            protocolo: "EXM-2026-301",
+            pacienteId: "PAC-101",
+            pacienteNome: "Maria Aparecida da Silva",
+            pacienteCpf: "348.912.450-11",
+            tipo: "Hemograma Completo",
+            dataColeta: doisDiasAtras,
+            status: "Liberado",
+            responsavel: "Dra. Renata Campos — CRF-SP 44.128",
+            downloads: 0,
+            itens: [
+              { parametro: "Hemácias", resultado: "4,45 milhões/mm3", referencia: "3,90 a 5,00 milhões/mm3" },
+              { parametro: "Hemoglobina", resultado: "13,2 g/dL", referencia: "12,0 a 15,5 g/dL" },
+              { parametro: "Hematócrito", resultado: "39,8 %", referencia: "35,0 a 45,0 %" },
+              { parametro: "Leucócitos", resultado: "6.800 /mm3", referencia: "4.000 a 11.000 /mm3" },
+              { parametro: "Plaquetas", resultado: "248.000 /mm3", referencia: "150.000 a 450.000 /mm3" }
+            ],
+            conclusao: "Valores hematológicos dentro dos limites de referência para sexo e faixa etária."
+          },
+          {
+            protocolo: "EXM-2026-302",
+            pacienteId: "PAC-102",
+            pacienteNome: "José Carlos Oliveira",
+            pacienteCpf: "215.604.889-04",
+            tipo: "Eletrocardiograma (ECG)",
+            dataColeta: ontem,
+            status: "Liberado",
+            responsavel: "Dr. Roberto Almeida Souza — CRM-SP 119.350",
+            downloads: 1,
+            itens: [
+              { parametro: "Ritmo", resultado: "Sinusal regular", referencia: "Sinusal" },
+              { parametro: "Frequência Cardíaca", resultado: "72 bpm", referencia: "60 a 100 bpm" },
+              { parametro: "Intervalo PR", resultado: "160 ms", referencia: "120 a 200 ms" },
+              { parametro: "Complexo QRS", resultado: "88 ms", referencia: "< 120 ms" }
+            ],
+            conclusao: "Traçado eletrocardiográfico dentro dos padrões da normalidade. Correlacionar com dados clínicos."
+          },
+          {
+            protocolo: "EXM-2026-303",
+            pacienteId: "PAC-103",
+            pacienteNome: "Ana Beatriz Ferreira",
+            pacienteCpf: "412.780.123-77",
+            tipo: "Glicemia em Jejum e HbA1c",
+            dataColeta: ontem,
+            status: "Liberado",
+            responsavel: "Dra. Renata Campos — CRF-SP 44.128",
+            downloads: 0,
+            itens: [
+              { parametro: "Glicose em Jejum", resultado: "89 mg/dL", referencia: "70 a 99 mg/dL" },
+              { parametro: "Hemoglobina Glicada (HbA1c)", resultado: "5,3 %", referencia: "Inferior a 5,7 %" }
+            ],
+            conclusao: "Perfil glicêmico normal."
+          },
+          {
+            protocolo: "EXM-2026-304",
+            pacienteId: "PAC-101",
+            pacienteNome: "Maria Aparecida da Silva",
+            pacienteCpf: "348.912.450-11",
+            tipo: "Perfil Lipídico Completo",
+            dataColeta: hoje,
+            status: "Em Análise",
+            previsao: "Previsão: amanhã às 14:00",
+            responsavel: "Laboratório Central Saúde+",
+            downloads: 0,
+            itens: [],
+            conclusao: "Amostra em processamento laboratorial."
+          },
+          {
+            protocolo: "EXM-2026-305",
+            pacienteId: "PAC-104",
+            pacienteNome: "Lucas Gabriel Pereira",
+            pacienteCpf: "489.331.209-52",
+            tipo: "TSH e T4 Livre",
+            dataColeta: doisDiasAtras,
+            status: "Liberado",
+            responsavel: "Dra. Renata Campos — CRF-SP 44.128",
+            downloads: 0,
+            itens: [
+              { parametro: "TSH Ultra-Sensível", resultado: "2,15 uUI/mL", referencia: "0,70 a 5,97 uUI/mL" },
+              { parametro: "T4 Livre", resultado: "1,18 ng/dL", referencia: "0,85 a 1,75 ng/dL" }
+            ],
+            conclusao: "Função tireoidiana preservada."
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // ESTADO E PERSISTÊNCIA
+    // =========================================================================
+    let state = loadState();
+    let currentModalAgendamento = null;
+    let currentModalExame = null;
+    let currentFichaPacienteId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const init = getInitialState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateTabCounts();
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS (FORMATAÇÃO, MÁSCARAS, TOASTS)
+    // =========================================================================
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return "-";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function calcIdade(iso) {
+      if (!iso) return "";
+      const nasc = new Date(iso + "T00:00:00");
+      const hoje = new Date();
+      let idade = hoje.getFullYear() - nasc.getFullYear();
+      const m = hoje.getMonth() - nasc.getMonth();
+      if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) idade--;
+      return idade >= 0 ? `${idade} anos` : "";
+    }
+
+    function maskCPF(val) {
+      return val
+        .replace(/\D/g, "")
+        .slice(0, 11)
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    }
+
+    function maskPhone(val) {
+      const d = val.replace(/\D/g, "").slice(0, 11);
+      if (d.length <= 10) {
+        return d.replace(/(\d{2})(\d)/, "($1) $2").replace(/(\d{4})(\d)/, "$1-$2");
+      }
+      return d.replace(/(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d)/, "$1-$2");
+    }
+
+    function maskCEP(val) {
+      return val.replace(/\D/g, "").slice(0, 8).replace(/(\d{5})(\d)/, "$1-$2");
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s";
+        setTimeout(() => el.remove(), 260);
+      }, 3600);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // =========================================================================
+    // GERADOR DE PDF REAL (PDF 1.4 PURO EM JAVASCRIPT — ZERO DEPENDÊNCIAS)
+    // =========================================================================
+    function sanitizePdfText(str) {
+      // Converte acentos para WinAnsiEncoding (ISO-8859-1) e escapa parênteses/barras
+      const cleaned = String(str || "")
+        .replace(/[\u2013\u2014]/g, "-")
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[^\x20-\xFF]/g, " ");
+      return cleaned.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    }
+
+    function generateSimplePDF(filename, title, subtitle, lines) {
+      // Cria um documento PDF A4 válido com cabeçalho visual e linhas de conteúdo
+      const cmds = [];
+      // Barra superior verde-petróleo
+      cmds.push("0.059 0.463 0.431 rg");
+      cmds.push("0 762 595 80 re f");
+
+      // Título branco no cabeçalho
+      cmds.push("1 1 1 rg");
+      cmds.push("BT /F2 16 Tf 45 808 Td (" + sanitizePdfText("CLINICA POPULAR SAUDE+") + ") Tj ET");
+      cmds.push("BT /F1 10 Tf 45 788 Td (" + sanitizePdfText(title) + ") Tj ET");
+      cmds.push("BT /F1 8.5 Tf 45 773 Td (" + sanitizePdfText(subtitle) + ") Tj ET");
+
+      // Conteúdo em preto
+      cmds.push("0.08 0.1 0.16 rg");
+      let y = 730;
+      for (const item of lines) {
+        if (y < 70) break;
+        if (item.type === "hr") {
+          cmds.push("0.82 0.85 0.90 RG 0.7 w 45 " + (y + 4) + " m 550 " + (y + 4) + " l S");
+          y -= 14;
+        } else if (item.type === "section") {
+          cmds.push("0.059 0.463 0.431 rg");
+          cmds.push("BT /F2 11 Tf 45 " + y + " Td (" + sanitizePdfText(item.text) + ") Tj ET");
+          cmds.push("0.08 0.1 0.16 rg");
+          y -= 18;
+        } else if (item.type === "kv") {
+          cmds.push("BT /F2 9.5 Tf 45 " + y + " Td (" + sanitizePdfText(item.k + ":") + ") Tj ET");
+          cmds.push("BT /F1 9.5 Tf 175 " + y + " Td (" + sanitizePdfText(item.v) + ") Tj ET");
+          y -= 16;
+        } else {
+          cmds.push("BT /F1 9.5 Tf 45 " + y + " Td (" + sanitizePdfText(item.text) + ") Tj ET");
+          y -= 15;
+        }
+      }
+
+      // Rodapé
+      cmds.push("0.45 0.50 0.58 rg");
+      cmds.push("0.85 0.88 0.92 RG 0.5 w 45 52 m 550 52 l S");
+      cmds.push("BT /F1 8 Tf 45 38 Td (" + sanitizePdfText("Documento gerado pelo Simulador Clinica Popular Saude+ (Ambiente de Treinamento) em " + new Date().toLocaleString("pt-BR")) + ") Tj ET");
+
+      const stream = cmds.join("\n");
+
+      // Monta objetos PDF em bytes Latin-1
+      const objects = [
+        "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n",
+        "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
+        "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
+        `6 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`
+      ];
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdf.length);
+        pdf += obj;
+      }
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += "0000000000 65535 f \n";
+      for (let i = 1; i <= objects.length; i++) {
+        pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      // Converte string Latin-1 para Uint8Array
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) {
+        bytes[i] = pdf.charCodeAt(i) & 0xff;
+      }
+
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE ABAS
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+      });
+    }
+
+    function updateTabCounts() {
+      const confirmados = state.agendamentos.filter(a => a.status === "Confirmado").length;
+      const liberados = state.exames.filter(e => e.status === "Liberado").length;
+      document.getElementById("countAgendamentos").textContent = confirmados;
+      document.getElementById("countExames").textContent = liberados;
+      document.getElementById("countClientes").textContent = state.pacientes.length;
+    }
+
+    // =========================================================================
+    // MÓDULO 1: AGENDAMENTO DE CONSULTA
+    // =========================================================================
+    function populatePacienteSelects() {
+      const selAgd = document.getElementById("agdPaciente");
+      const selExm = document.getElementById("exmPaciente");
+      const currentVal = selAgd.value;
+
+      const optionsHtml = '<option value="">Selecione um paciente...</option>' +
+        state.pacientes
+          .slice()
+          .sort((a, b) => a.nome.localeCompare(b.nome))
+          .map(p => `<option value="${p.id}">${p.nome} — CPF ${p.cpf}</option>`)
+          .join("");
+
+      selAgd.innerHTML = optionsHtml;
+      selExm.innerHTML = optionsHtml;
+      if (state.pacientes.some(p => p.id === currentVal)) {
+        selAgd.value = currentVal;
+      }
+      updateAgdPacientePreview();
+    }
+
+    function updateAgdPacientePreview() {
+      const id = document.getElementById("agdPaciente").value;
+      const preview = document.getElementById("agdPacientePreview");
+      const p = state.pacientes.find(x => x.id === id);
+      if (!p) {
+        preview.classList.remove("show");
+        preview.innerHTML = "";
+        return;
+      }
+      // Sincroniza o plano do paciente automaticamente
+      const convSelect = document.getElementById("agdConvenio");
+      if ([...convSelect.options].some(o => o.value === p.plano)) {
+        convSelect.value = p.plano;
+      }
+      updateAgdPrice();
+      preview.innerHTML = `
+        <span><strong>CPF:</strong> ${p.cpf}</span>
+        <span><strong>WhatsApp:</strong> ${p.telefone}</span>
+        <span><strong>Plano:</strong> ${p.plano}</span>
+      `;
+      preview.classList.add("show");
+    }
+
+    function populateEspecialidades() {
+      const sel = document.getElementById("agdEspecialidade");
+      sel.innerHTML = ESPECIALIDADES.map(e =>
+        `<option value="${e.nome}">${e.nome} (${formatBRL(e.preco)})</option>`
+      ).join("");
+      populateMedicos();
+    }
+
+    function populateMedicos() {
+      const espNome = document.getElementById("agdEspecialidade").value;
+      const esp = ESPECIALIDADES.find(e => e.nome === espNome) || ESPECIALIDADES[0];
+      const sel = document.getElementById("agdMedico");
+      sel.innerHTML = esp.medicos.map(m =>
+        `<option value="${m.nome}">${m.nome} (${m.sala})</option>`
+      ).join("");
+      updateAgdPrice();
+      renderTimeSlots();
+    }
+
+    function calcAgdPrice() {
+      const espNome = document.getElementById("agdEspecialidade").value;
+      const tipo = document.getElementById("agdTipo").value;
+      const convenio = document.getElementById("agdConvenio").value;
+      const esp = ESPECIALIDADES.find(e => e.nome === espNome) || ESPECIALIDADES[0];
+
+      if (tipo === "Retorno (30 dias)") {
+        return { valor: 0, detalhe: "Retorno dentro de 30 dias — isento de cobrança" };
+      }
+
+      let valor = esp.preco;
+      let detalhe = `Tabela popular: ${formatBRL(esp.preco)}`;
+
+      if (convenio === "Cartão Saúde+") {
+        valor = esp.preco * 0.85;
+        detalhe = `Desconto de 15% (Cartão Saúde+) sobre ${formatBRL(esp.preco)}`;
+      } else if (convenio === "Convênio Parceiro") {
+        valor = esp.preco * 0.80;
+        detalhe = `Desconto de 20% (Convênio Parceiro) sobre ${formatBRL(esp.preco)}`;
+      }
+
+      return { valor, detalhe };
+    }
+
+    function updateAgdPrice() {
+      const { valor, detalhe } = calcAgdPrice();
+      document.getElementById("priceValue").textContent = formatBRL(valor);
+      document.getElementById("priceDetail").textContent = detalhe;
+    }
+
+    function renderTimeSlots() {
+      const grid = document.getElementById("slotsGrid");
+      const data = document.getElementById("agdData").value;
+      const medico = document.getElementById("agdMedico").value;
+      const selectedInput = document.getElementById("agdHorario");
+
+      const ocupados = new Set(
+        state.agendamentos
+          .filter(a => a.status === "Confirmado" && a.data === data && a.medico === medico)
+          .map(a => a.horario)
+      );
+
+      if (ocupados.has(selectedInput.value)) {
+        selectedInput.value = "";
+      }
+
+      grid.innerHTML = HORARIOS_BASE.map(h => {
+        const isBusy = ocupados.has(h);
+        const isSel = selectedInput.value === h;
+        return `<button type="button" class="slot-btn ${isSel ? "selected" : ""}" data-slot="${h}" ${isBusy ? "disabled title='Horário já ocupado'" : ""}>${h}</button>`;
+      }).join("");
+
+      grid.querySelectorAll(".slot-btn:not(:disabled)").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedInput.value = btn.dataset.slot;
+          grid.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+        });
+      });
+    }
+
+    function renderAgendamentos() {
+      const container = document.getElementById("listaAgendamentos");
+      const q = document.getElementById("buscaAgendamento").value.trim().toLowerCase();
+      const statusFiltro = document.getElementById("filtroStatusAgd").value;
+
+      const list = state.agendamentos.filter(a => {
+        if (statusFiltro !== "todos" && a.status !== statusFiltro) return false;
+        if (!q) return true;
+        return (
+          a.pacienteNome.toLowerCase().includes(q) ||
+          a.id.toLowerCase().includes(q) ||
+          a.medico.toLowerCase().includes(q) ||
+          a.especialidade.toLowerCase().includes(q)
+        );
+      });
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">Nenhum agendamento encontrado para o filtro selecionado.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(a => `
+        <div class="appt-item">
+          <div class="appt-top">
+            <div>
+              <div class="appt-patient">${a.pacienteNome}</div>
+              <small style="color: var(--text-muted);">Protocolo: <strong>${a.id}</strong> • ${a.especialidade}</small>
+            </div>
+            <span class="badge ${a.status === "Confirmado" ? "badge-success" : "badge-danger"}">
+              ${a.status}
+            </span>
+          </div>
+          <div class="appt-meta">
+            <span>📅 ${formatDateBR(a.data)} às <strong>${a.horario}</strong></span>
+            <span>🩺 ${a.medico}</span>
+            <span>💳 ${formatBRL(a.valor)} (${a.pagamento})</span>
+          </div>
+          <div class="appt-actions">
+            <button class="btn btn-secondary btn-sm" onclick="abrirComprovanteAgd('${a.id}')">
+              📄 Ver / Baixar Comprovante
+            </button>
+            ${a.status === "Confirmado"
+              ? `<button class="btn btn-danger-outline btn-sm" onclick="cancelarAgendamento('${a.id}')">Cancelar</button>`
+              : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function abrirComprovanteAgd(id) {
+      const a = state.agendamentos.find(x => x.id === id);
+      if (!a) return;
+      currentModalAgendamento = a;
+
+      document.getElementById("modalConfirmacaoBody").innerHTML = `
+        <div class="success-banner">
+          ✓ Agendamento ${a.status === "Confirmado" ? "confirmado com sucesso" : "cancelado"}! Protocolo ${a.id}
+        </div>
+        <div class="receipt-box">
+          <div class="receipt-row"><span>Protocolo</span><span>${a.id}</span></div>
+          <div class="receipt-row"><span>Paciente</span><span>${a.pacienteNome}</span></div>
+          <div class="receipt-row"><span>CPF</span><span>${a.pacienteCpf}</span></div>
+          <div class="receipt-row"><span>Especialidade</span><span>${a.especialidade}</span></div>
+          <div class="receipt-row"><span>Profissional</span><span>${a.medico} (${a.crm})</span></div>
+          <div class="receipt-row"><span>Local</span><span>${a.sala}</span></div>
+          <div class="receipt-row"><span>Data e Horário</span><span>${formatDateBR(a.data)} às ${a.horario}</span></div>
+          <div class="receipt-row"><span>Atendimento</span><span>${a.tipo} • ${a.convenio}</span></div>
+          <div class="receipt-row"><span>Pagamento</span><span>${formatBRL(a.valor)} (${a.pagamento})</span></div>
+          ${a.obs ? `<div class="receipt-row"><span>Observações</span><span>${a.obs}</span></div>` : ""}
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 12px;">
+          Orientação ao paciente: chegar com 15 minutos de antecedência levando documento com foto e exames anteriores.
+        </p>
+      `;
+      openModal("modalConfirmacaoAgd");
+    }
+
+    function baixarComprovanteAgd(a) {
+      generateSimplePDF(
+        `Comprovante_${a.id}.pdf`,
+        "COMPROVANTE DE AGENDAMENTO DE CONSULTA",
+        `Protocolo: ${a.id} | Status: ${a.status}`,
+        [
+          { type: "section", text: "DADOS DO PACIENTE" },
+          { type: "kv", k: "Nome", v: a.pacienteNome },
+          { type: "kv", k: "CPF", v: a.pacienteCpf },
+          { type: "kv", k: "Plano / Modalidade", v: a.convenio },
+          { type: "hr" },
+          { type: "section", text: "DADOS DA CONSULTA" },
+          { type: "kv", k: "Especialidade", v: a.especialidade },
+          { type: "kv", k: "Profissional", v: `${a.medico} (${a.crm})` },
+          { type: "kv", k: "Consultorio", v: a.sala },
+          { type: "kv", k: "Data e Horario", v: `${formatDateBR(a.data)} as ${a.horario}` },
+          { type: "kv", k: "Tipo", v: a.tipo },
+          { type: "kv", k: "Valor / Pagamento", v: `${formatBRL(a.valor)} - ${a.pagamento}` },
+          { type: "hr" },
+          { type: "section", text: "ORIENTACOES AO PACIENTE" },
+          { type: "text", text: "- Chegar com 15 minutos de antecedencia para confirmacao na recepcao." },
+          { type: "text", text: "- Trazer documento oficial com foto, CPF e exames anteriores, se houver." },
+          { type: "text", text: "- Em caso de imprevisto, avise a clinica com pelo menos 2 horas de antecedencia." }
+        ]
+      );
+      showToast(`Comprovante ${a.id}.pdf baixado com sucesso!`, "success");
+    }
+
+    window.abrirComprovanteAgd = abrirComprovanteAgd;
+
+    window.cancelarAgendamento = function (id) {
+      const a = state.agendamentos.find(x => x.id === id);
+      if (!a) return;
+      if (!confirm(`Deseja realmente cancelar a consulta de ${a.pacienteNome} (${formatDateBR(a.data)} às ${a.horario})?`)) return;
+      a.status = "Cancelado";
+      saveState();
+      renderAgendamentos();
+      renderTimeSlots();
+      showToast(`Agendamento ${a.id} cancelado. Horário liberado na agenda.`, "warning");
+    };
+
+    // =========================================================================
+    // MÓDULO 2: RESULTADO DE EXAMES
+    // =========================================================================
+    function renderExames() {
+      const tbody = document.getElementById("tabelaExames");
+      const q = document.getElementById("buscaExame").value.trim().toLowerCase();
+      const statusFiltro = document.getElementById("filtroStatusExame").value;
+
+      const total = state.exames.length;
+      const liberados = state.exames.filter(e => e.status === "Liberado").length;
+      const pendentes = total - liberados;
+
+      document.getElementById("statExamesTotal").textContent = total;
+      document.getElementById("statExamesLiberados").textContent = liberados;
+      document.getElementById("statExamesPendentes").textContent = pendentes;
+
+      const list = state.exames.filter(e => {
+        if (statusFiltro !== "todos" && e.status !== statusFiltro) return false;
+        if (!q) return true;
+        return (
+          e.pacienteNome.toLowerCase().includes(q) ||
+          e.pacienteCpf.toLowerCase().includes(q) ||
+          e.protocolo.toLowerCase().includes(q) ||
+          e.tipo.toLowerCase().includes(q)
+        );
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum exame encontrado com os critérios informados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(e => {
+        const isReady = e.status === "Liberado";
+        return `
+          <tr>
+            <td><strong>${e.protocolo}</strong></td>
+            <td>
+              <div style="font-weight: 600;">${e.pacienteNome}</div>
+              <small style="color: var(--text-muted);">${e.pacienteCpf}</small>
+            </td>
+            <td>
+              <div style="font-weight: 600;">${e.tipo}</div>
+              ${e.downloads > 0 ? `<small style="color: var(--primary);">Baixado ${e.downloads}x</small>` : ""}
+            </td>
+            <td>${formatDateBR(e.dataColeta)}</td>
+            <td>
+              <span class="badge ${isReady ? "badge-success" : "badge-warning"}">${e.status}</span>
+              ${!isReady && e.previsao ? `<div style="font-size:0.74rem; color: var(--text-muted); margin-top:3px;">${e.previsao}</div>` : ""}
+            </td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${isReady ? `
+                  <button class="btn btn-secondary btn-sm" onclick="visualizarLaudo('${e.protocolo}')">👁 Laudo</button>
+                  <button class="btn btn-primary btn-sm" id="btnDl-${e.protocolo}" onclick="baixarExame('${e.protocolo}')">⬇ Baixar PDF</button>
+                ` : `
+                  <button class="btn btn-secondary btn-sm" disabled title="Aguardando liberação do laboratório">Aguardando</button>
+                  <button class="btn btn-secondary btn-sm" onclick="liberarExameSimulado('${e.protocolo}')" title="Simular liberação pelo laboratório">✓ Liberar</button>
+                `}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.visualizarLaudo = function (protocolo) {
+      const e = state.exames.find(x => x.protocolo === protocolo);
+      if (!e) return;
+      currentModalExame = e;
+
+      const rows = (e.itens || []).map(it => `
+        <tr>
+          <td><strong>${it.parametro}</strong></td>
+          <td>${it.resultado}</td>
+          <td style="color: var(--text-muted);">${it.referencia}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("modalLaudoBody").innerHTML = `
+        <div class="laudo-sheet">
+          <div class="laudo-head">
+            <div>
+              <strong style="color: var(--primary); font-size: 1rem;">CLÍNICA POPULAR SAÚDE+</strong><br/>
+              <small style="color: var(--text-muted);">Laboratório & Diagnóstico por Imagem</small>
+            </div>
+            <div style="text-align:right;">
+              <strong>Protocolo: ${e.protocolo}</strong><br/>
+              <small style="color: var(--text-muted);">Coleta: ${formatDateBR(e.dataColeta)}</small>
+            </div>
+          </div>
+          <div style="margin-bottom: 10px;">
+            <strong>Paciente:</strong> ${e.pacienteNome} &nbsp;|&nbsp; <strong>CPF:</strong> ${e.pacienteCpf}<br/>
+            <strong>Exame:</strong> ${e.tipo}
+          </div>
+          <table class="laudo-table">
+            <thead>
+              <tr>
+                <th>Parâmetro</th>
+                <th>Resultado</th>
+                <th>Valor de Referência</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="background: #f8fafc; padding: 10px; border-radius: 6px; margin-top: 10px;">
+            <strong>Conclusão / Laudo:</strong> ${e.conclusao}
+          </div>
+          <div style="margin-top: 14px; font-size: 0.78rem; color: var(--text-muted); text-align: right;">
+            Assinado digitalmente por: <strong>${e.responsavel}</strong>
+          </div>
+        </div>
+      `;
+      openModal("modalLaudo");
+    };
+
+    window.baixarExame = function (protocolo) {
+      const e = state.exames.find(x => x.protocolo === protocolo);
+      if (!e || e.status !== "Liberado") return;
+
+      const btn = document.getElementById(`btnDl-${protocolo}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Gerando PDF...";
+      }
+
+      setTimeout(() => {
+        const safeName = e.pacienteNome.split(" ")[0].replace(/[^a-zA-Z0-9]/g, "");
+        const lines = [
+          { type: "section", text: "IDENTIFICACAO DO PACIENTE" },
+          { type: "kv", k: "Paciente", v: e.pacienteNome },
+          { type: "kv", k: "CPF", v: e.pacienteCpf },
+          { type: "kv", k: "Protocolo", v: e.protocolo },
+          { type: "kv", k: "Data da Coleta", v: formatDateBR(e.dataColeta) },
+          { type: "hr" },
+          { type: "section", text: "RESULTADO: " + e.tipo.toUpperCase() }
+        ];
+
+        for (const it of (e.itens || [])) {
+          lines.push({
+            type: "kv",
+            k: it.parametro,
+            v: `${it.resultado}   (Ref.: ${it.referencia})`
+          });
+        }
+
+        lines.push({ type: "hr" });
+        lines.push({ type: "section", text: "CONCLUSAO TECNICA" });
+        lines.push({ type: "text", text: e.conclusao });
+        lines.push({ type: "hr" });
+        lines.push({ type: "kv", k: "Responsavel Tecnico", v: e.responsavel });
+
+        generateSimplePDF(
+          `Resultado_${e.protocolo}_${safeName}.pdf`,
+          "LAUDO DE RESULTADO DE EXAME",
+          `Protocolo: ${e.protocolo} | Exame: ${e.tipo}`,
+          lines
+        );
+
+        e.downloads = (e.downloads || 0) + 1;
+        saveState();
+        renderExames();
+        showToast(`Download concluído! Resultado "${e.tipo}" (${e.protocolo}) baixado.`, "success");
+      }, 450);
+    };
+
+    window.liberarExameSimulado = function (protocolo) {
+      const e = state.exames.find(x => x.protocolo === protocolo);
+      if (!e) return;
+      e.status = "Liberado";
+      if (!e.itens || !e.itens.length) {
+        e.itens = [
+          { parametro: "Colesterol Total", resultado: "184 mg/dL", referencia: "Desejável < 190 mg/dL" },
+          { parametro: "HDL-Colesterol", resultado: "54 mg/dL", referencia: "Desejável > 40 mg/dL" },
+          { parametro: "LDL-Colesterol", resultado: "106 mg/dL", referencia: "Desejável < 130 mg/dL" },
+          { parametro: "Triglicerídeos", resultado: "120 mg/dL", referencia: "Desejável < 150 mg/dL" }
+        ];
+        e.conclusao = "Perfil lipídico dentro dos parâmetros esperados. Correlacionar com avaliação médica.";
+        e.responsavel = "Dra. Renata Campos — CRF-SP 44.128";
+      }
+      saveState();
+      renderExames();
+      showToast(`Exame ${e.protocolo} liberado para download!`, "success");
+    };
+
+    // =========================================================================
+    // MÓDULO 3: CADASTRO DE CLIENTES (MINI CRM)
+    // =========================================================================
+    function renderClientes() {
+      const tbody = document.getElementById("tabelaClientes");
+      const q = document.getElementById("buscaCliente").value.trim().toLowerCase();
+      const planoFiltro = document.getElementById("filtroPlanoCliente").value;
+
+      const list = state.pacientes.filter(p => {
+        if (planoFiltro !== "todos" && p.plano !== planoFiltro) return false;
+        if (!q) return true;
+        return (
+          p.nome.toLowerCase().includes(q) ||
+          p.cpf.toLowerCase().includes(q) ||
+          p.telefone.toLowerCase().includes(q)
+        );
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Nenhum paciente encontrado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(p => {
+        const badgeClass = p.plano === "Cartão Saúde+"
+          ? "badge-teal"
+          : p.plano === "Convênio Parceiro"
+            ? "badge-info"
+            : "badge-warning";
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight: 700;">${p.nome}</div>
+              <small style="color: var(--text-muted);">${calcIdade(p.nascimento)} • ${p.sexo || "-"}</small>
+            </td>
+            <td>
+              <div>${p.cpf}</div>
+              <small style="color: var(--text-muted);">${p.telefone}</small>
+            </td>
+            <td><span class="badge ${badgeClass}">${p.plano}</span></td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="verFichaPaciente('${p.id}')">📋 Ficha</button>
+                <button class="btn btn-secondary btn-sm" onclick="editarPaciente('${p.id}')">✏️ Editar</button>
+                <button class="btn btn-primary btn-sm" onclick="agendarParaPaciente('${p.id}')">📅 Agendar</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function limparFormCliente() {
+      document.getElementById("formCliente").reset();
+      document.getElementById("cliId").value = "";
+      document.getElementById("crmFormTitle").textContent = "Novo Cadastro de Paciente";
+      document.getElementById("btnSalvarCliente").textContent = "💾 Salvar Cadastro";
+    }
+
+    window.editarPaciente = function (id) {
+      const p = state.pacientes.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("cliId").value = p.id;
+      document.getElementById("cliNome").value = p.nome;
+      document.getElementById("cliCpf").value = p.cpf;
+      document.getElementById("cliNascimento").value = p.nascimento || "";
+      document.getElementById("cliSexo").value = p.sexo || "Feminino";
+      document.getElementById("cliTelefone").value = p.telefone;
+      document.getElementById("cliEmail").value = p.email || "";
+      document.getElementById("cliPlano").value = p.plano;
+      document.getElementById("cliCep").value = p.cep || "";
+      document.getElementById("cliBairro").value = p.bairro || "";
+      document.getElementById("cliEndereco").value = p.endereco || "";
+      document.getElementById("cliObs").value = p.obs || "";
+
+      document.getElementById("crmFormTitle").textContent = `Editando: ${p.nome}`;
+      document.getElementById("btnSalvarCliente").textContent = "✓ Atualizar Cadastro";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.agendarParaPaciente = function (id) {
+      switchTab("agendamento");
+      document.getElementById("agdPaciente").value = id;
+      updateAgdPacientePreview();
+      showToast("Paciente selecionado para agendamento!", "success");
+    };
+
+    window.verFichaPaciente = function (id) {
+      const p = state.pacientes.find(x => x.id === id);
+      if (!p) return;
+      currentFichaPacienteId = id;
+
+      const agds = state.agendamentos.filter(a => a.pacienteId === id);
+      const exms = state.exames.filter(e => e.pacienteId === id);
+
+      document.getElementById("modalFichaBody").innerHTML = `
+        <div class="receipt-box" style="margin-bottom: 14px;">
+          <div class="receipt-row"><span>Nome Completo</span><span>${p.nome}</span></div>
+          <div class="receipt-row"><span>CPF</span><span>${p.cpf}</span></div>
+          <div class="receipt-row"><span>Nascimento</span><span>${formatDateBR(p.nascimento)} (${calcIdade(p.nascimento)})</span></div>
+          <div class="receipt-row"><span>Telefone / WhatsApp</span><span>${p.telefone}</span></div>
+          <div class="receipt-row"><span>E-mail</span><span>${p.email || "Não informado"}</span></div>
+          <div class="receipt-row"><span>Plano</span><span>${p.plano}</span></div>
+          <div class="receipt-row"><span>Endereço</span><span>${p.endereco || "-"} ${p.bairro ? "— " + p.bairro : ""}</span></div>
+          <div class="receipt-row"><span>Observações</span><span>${p.obs || "Nenhuma observação registrada"}</span></div>
+        </div>
+
+        <h4 style="font-size:0.9rem; margin-bottom:6px;">Consultas (${agds.length})</h4>
+        ${agds.length ? agds.map(a => `
+          <div style="font-size:0.83rem; padding:6px 10px; background:#f8fafc; border:1px solid var(--border); border-radius:6px; margin-bottom:6px; display:flex; justify-content:space-between;">
+            <span><strong>${a.especialidade}</strong> — ${formatDateBR(a.data)} às ${a.horario}</span>
+            <span class="badge ${a.status === "Confirmado" ? "badge-success" : "badge-danger"}">${a.status}</span>
+          </div>
+        `).join("") : `<p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:10px;">Nenhuma consulta agendada.</p>`}
+
+        <h4 style="font-size:0.9rem; margin:12px 0 6px;">Exames (${exms.length})</h4>
+        ${exms.length ? exms.map(e => `
+          <div style="font-size:0.83rem; padding:6px 10px; background:#f8fafc; border:1px solid var(--border); border-radius:6px; margin-bottom:6px; display:flex; justify-content:space-between;">
+            <span><strong>${e.tipo}</strong> (${e.protocolo})</span>
+            <span class="badge ${e.status === "Liberado" ? "badge-success" : "badge-warning"}">${e.status}</span>
+          </div>
+        `).join("") : `<p style="font-size:0.83rem; color:var(--text-muted);">Nenhum exame registrado.</p>`}
+      `;
+      openModal("modalFichaPaciente");
+    };
+
+    // =========================================================================
+    // EVENT LISTENERS & INICIALIZAÇÃO
+    // =========================================================================
+    function init() {
+      // Abas
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Fechar modais
+      document.querySelectorAll("[data-close-modal]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(bg => {
+        bg.addEventListener("click", e => {
+          if (e.target === bg) bg.classList.remove("open");
+        });
+      });
+
+      // Resetar dados
+      document.getElementById("btnResetDemo").addEventListener("click", () => {
+        if (!confirm("Restaurar os dados iniciais de demonstração? Todos os cadastros e agendamentos feitos neste navegador serão reiniciados.")) return;
+        state = getInitialState();
+        saveState();
+        refreshAll();
+        showToast("Dados de treinamento restaurados com sucesso!", "success");
+      });
+
+      // Máscaras
+      document.getElementById("cliCpf").addEventListener("input", e => e.target.value = maskCPF(e.target.value));
+      document.getElementById("cliTelefone").addEventListener("input", e => e.target.value = maskPhone(e.target.value));
+      document.getElementById("cliCep").addEventListener("input", e => e.target.value = maskCEP(e.target.value));
+
+      // Agendamento: listeners
+      document.getElementById("agdData").value = getHojeISO(0);
+      document.getElementById("exmData").value = getHojeISO(0);
+
+      document.getElementById("agdPaciente").addEventListener("change", updateAgdPacientePreview);
+      document.getElementById("agdEspecialidade").addEventListener("change", populateMedicos);
+      document.getElementById("agdMedico").addEventListener("change", renderTimeSlots);
+      document.getElementById("agdData").addEventListener("change", renderTimeSlots);
+      document.getElementById("agdTipo").addEventListener("change", updateAgdPrice);
+      document.getElementById("agdConvenio").addEventListener("change", updateAgdPrice);
+
+      document.getElementById("btnIrNovoPaciente").addEventListener("click", () => {
+        switchTab("crm");
+        document.getElementById("cliNome").focus();
+      });
+
+      document.getElementById("btnLimparAgd").addEventListener("click", () => {
+        document.getElementById("formAgendamento").reset();
+        document.getElementById("agdData").value = getHojeISO(0);
+        document.getElementById("agdHorario").value = "";
+        populateMedicos();
+        updateAgdPacientePreview();
+      });
+
+      document.getElementById("formAgendamento").addEventListener("submit", e => {
+        e.preventDefault();
+        const pacienteId = document.getElementById("agdPaciente").value;
+        const especialidade = document.getElementById("agdEspecialidade").value;
+        const medicoNome = document.getElementById("agdMedico").value;
+        const tipo = document.getElementById("agdTipo").value;
+        const convenio = document.getElementById("agdConvenio").value;
+        const data = document.getElementById("agdData").value;
+        const horario = document.getElementById("agdHorario").value;
+        const pagamento = document.getElementById("agdPagamento").value;
+        const obs = document.getElementById("agdObs").value.trim();
+
+        if (!pacienteId) return showToast("Selecione um paciente antes de confirmar.", "error");
+        if (!data) return showToast("Informe a data da consulta.", "error");
+        if (!horario) return showToast("Selecione um horário disponível na grade.", "error");
+
+        const paciente = state.pacientes.find(p => p.id === pacienteId);
+        const esp = ESPECIALIDADES.find(x => x.nome === especialidade);
+        const medObj = esp.medicos.find(m => m.nome === medicoNome) || esp.medicos[0];
+        const { valor } = calcAgdPrice();
+
+        const novoAgd = {
+          id: "AGD-2026-" + Math.floor(1000 + Math.random() * 9000),
+          pacienteId: paciente.id,
+          pacienteNome: paciente.nome,
+          pacienteCpf: paciente.cpf,
+          especialidade,
+          medico: medObj.nome,
+          crm: medObj.crm,
+          sala: medObj.sala,
+          tipo,
+          convenio,
+          pagamento,
+          data,
+          horario,
+          valor,
+          obs,
+          status: "Confirmado",
+          criadoEm: new Date().toLocaleString("pt-BR")
+        };
+
+        state.agendamentos.unshift(novoAgd);
+        saveState();
+        renderAgendamentos();
+        renderTimeSlots();
+
+        document.getElementById("agdHorario").value = "";
+        document.getElementById("agdObs").value = "";
+        renderTimeSlots();
+
+        showToast(`Consulta agendada! Protocolo ${novoAgd.id}`, "success");
+        abrirComprovanteAgd(novoAgd.id);
+      });
+
+      document.getElementById("btnBaixarComprovantePdf").addEventListener("click", () => {
+        if (currentModalAgendamento) baixarComprovanteAgd(currentModalAgendamento);
+      });
+
+      document.getElementById("btnCopiarWhatsapp").addEventListener("click", () => {
+        if (!currentModalAgendamento) return;
+        const a = currentModalAgendamento;
+        const msg =
+          `✅ *Agendamento Confirmado — Clínica Popular Saúde+*\n` +
+          `Paciente: ${a.pacienteNome}\n` +
+          `Especialidade: ${a.especialidade}\n` +
+          `Médico(a): ${a.medico} (${a.sala})\n` +
+          `Data/Hora: ${formatDateBR(a.data)} às ${a.horario}\n` +
+          `Valor: ${formatBRL(a.valor)} (${a.pagamento})\n` +
+          `Protocolo: ${a.id}\n` +
+          `_Chegue com 15 min de antecedência levando documento com foto._`;
+        navigator.clipboard?.writeText(msg)
+          .then(() => showToast("Resumo copiado! Pronto para colar no WhatsApp.", "success"))
+          .catch(() => showToast("Resumo pronto para envio.", "warning"));
+      });
+
+      document.getElementById("buscaAgendamento").addEventListener("input", renderAgendamentos);
+      document.getElementById("filtroStatusAgd").addEventListener("change", renderAgendamentos);
+
+      // Exames: listeners
+      document.getElementById("buscaExame").addEventListener("input", renderExames);
+      document.getElementById("filtroStatusExame").addEventListener("change", renderExames);
+      document.getElementById("btnBaixarLaudoModal").addEventListener("click", () => {
+        if (currentModalExame) baixarExame(currentModalExame.protocolo);
+      });
+
+      document.getElementById("btnNovoExameModal").addEventListener("click", () => {
+        openModal("modalNovoExame");
+      });
+
+      document.getElementById("formNovoExame").addEventListener("submit", e => {
+        e.preventDefault();
+        const pacienteId = document.getElementById("exmPaciente").value;
+        const tipo = document.getElementById("exmTipo").value;
+        const dataColeta = document.getElementById("exmData").value;
+        const status = document.getElementById("exmStatus").value;
+
+        if (!pacienteId) return showToast("Selecione um paciente.", "error");
+        const p = state.pacientes.find(x => x.id === pacienteId);
+
+        const novoExm = {
+          protocolo: "EXM-2026-" + Math.floor(400 + Math.random() * 599),
+          pacienteId: p.id,
+          pacienteNome: p.nome,
+          pacienteCpf: p.cpf,
+          tipo,
+          dataColeta,
+          status,
+          previsao: status === "Em Análise" ? "Previsão: 24h úteis" : "",
+          responsavel: "Dra. Renata Campos — CRF-SP 44.128",
+          downloads: 0,
+          itens: status === "Liberado" ? [
+            { parametro: "Análise Principal", resultado: "Dentro dos padrões normais", referencia: "Normalidade clínica" },
+            { parametro: "Avaliação Complementar", resultado: "Sem alterações significativas", referencia: "Ausente / Negativo" }
+          ] : [],
+          conclusao: status === "Liberado"
+            ? "Exame realizado sem intercorrências. Resultado dentro dos limites esperados."
+            : "Amostra em análise laboratorial."
+        };
+
+        state.exames.unshift(novoExm);
+        saveState();
+        renderExames();
+        closeModal("modalNovoExame");
+        showToast(`Exame ${novoExm.protocolo} lançado com sucesso!`, "success");
+      });
+
+      // CRM: listeners
+      document.getElementById("formCliente").addEventListener("submit", e => {
+        e.preventDefault();
+        const id = document.getElementById("cliId").value;
+        const nome = document.getElementById("cliNome").value.trim();
+        const cpf = document.getElementById("cliCpf").value.trim();
+        const nascimento = document.getElementById("cliNascimento").value;
+        const sexo = document.getElementById("cliSexo").value;
+        const telefone = document.getElementById("cliTelefone").value.trim();
+        const email = document.getElementById("cliEmail").value.trim();
+        const plano = document.getElementById("cliPlano").value;
+        const cep = document.getElementById("cliCep").value.trim();
+        const bairro = document.getElementById("cliBairro").value.trim();
+        const endereco = document.getElementById("cliEndereco").value.trim();
+        const obs = document.getElementById("cliObs").value.trim();
+
+        if (!nome || cpf.length < 14 || !nascimento || telefone.length < 14) {
+          return showToast("Preencha Nome, CPF completo, Data de Nascimento e Telefone.", "error");
+        }
+
+        if (id) {
+          const idx = state.pacientes.findIndex(p => p.id === id);
+          if (idx !== -1) {
+            state.pacientes[idx] = { id, nome, cpf, nascimento, sexo, telefone, email, plano, cep, bairro, endereco, obs };
+            showToast(`Cadastro de ${nome} atualizado!`, "success");
+          }
+        } else {
+          const novo = {
+            id: "PAC-" + Math.floor(200 + Math.random() * 799),
+            nome, cpf, nascimento, sexo, telefone, email, plano, cep, bairro, endereco, obs
+          };
+          state.pacientes.unshift(novo);
+          showToast(`Paciente ${nome} cadastrado com sucesso!`, "success");
+        }
+
+        saveState();
+        limparFormCliente();
+        populatePacienteSelects();
+        renderClientes();
+      });
+
+      document.getElementById("btnCancelarEdicao").addEventListener("click", limparFormCliente);
+      document.getElementById("buscaCliente").addEventListener("input", renderClientes);
+      document.getElementById("filtroPlanoCliente").addEventListener("change", renderClientes);
+
+      document.getElementById("btnAgendarDaFicha").addEventListener("click", () => {
+        if (!currentFichaPacienteId) return;
+        closeModal("modalFichaPaciente");
+        agendarParaPaciente(currentFichaPacienteId);
+      });
+
+      refreshAll();
+    }
+
+    function refreshAll() {
+      populateEspecialidades();
+      populatePacienteSelects();
+      renderAgendamentos();
+      renderExames();
+      renderClientes();
+      updateTabCounts();
+    }
+
+    init();
+  </script>
+</body>
+</html>
